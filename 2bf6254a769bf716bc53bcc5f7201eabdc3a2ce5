@@ -1,0 +1,57 @@
+{
+ "schema": 2,
+ "student": "NQ6154015",
+ "email": "suzu1dev@gmail.com",
+ "head": "2bf6254a769bf716bc53bcc5f7201eabdc3a2ce5",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "11faa60be679ff5e8c1fdac0342aa4e0feee5868296a4f4692d5ce23d2543a7f",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+   "line": 85,
+   "exercise": "1.2",
+   "quote": "  d.legal := ctrl.legal || is_fence_i",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line decides whether the decoded instruction word is legal. A FENCE.I word makes is_fence_i true even though the control table does not classify it, so d.legal becomes true and the decoder reports no illegal instruction. The value matters in the decode cycle, when CPU computes stage_cause and the is_kind signals such as d.load read it."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+   "line": 87,
+   "exercise": "5.5",
+   "quote": "  val datas_next     = datas + io.axi.w.fire - (b_fire && datas =/= 0.U)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line updates the outstanding data count of the checker: it adds one when a W beat fires through io.axi.w.fire and removes one when b_fire completes a write while datas is still nonzero. The new value datas_next feeds writes_next in the same clock cycle, so the bound comparison counts the data beats accepted so far."
+  }
+ ],
+ "answered_at": "2026-12-26T20:13:20+0800"
+}
