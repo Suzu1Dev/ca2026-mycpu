@@ -553,6 +553,21 @@ Program: experiments/programs/t5store/main.c: bench_palette(n) stores n words to
 
 The 6-instruction loop (andi, add, slli, sw, addi, bne) costs 6 cycles plus bubbles: the retire log shows idle 2 cycles before the palette sw retires (cycles 613-614 for the sw at 615 in the first palette iteration) vs idle 1 before the RAM sw (cycle 1186 for the sw at 1187), and idle 3 after the taken bne in both (2 flush bubbles + 1 I-side fetch bubble). So the palette store costs 2 wait cycles and the RAM store 1 wait cycle; 11 vs 9 per iteration. The palette store goes through the crossbar to the VGA's MemPortSlave, which registers the B response (Queue entries=1 and b_valid register), so the master sees BVALID one cycle after the device accepts; the RAM's Axi4LiteSlave answers B one cycle after AW/W. In a device store cycle: the master raises AWVALID and WVALID, the crossbar's aw_hit/w_hit one-hot select routes them to the VGA slave and AWREADY/WREADY are high when it accepts; the MemPortSlave then presents the request to the VGA device (req.valid and req.ready high in the accept cycle), and in the following cycle BVALID and BREADY are high together so the store retires (the retire record appears after the 2 idle cycles).
 
+## BONUS contribution (item 9: improve CodeTrial)
+
+I opened pull request #1218 to sysprog21/codetrial, "Run the script suites on macOS when needed" (https://github.com/sysprog21/codetrial/pull/1218, opened 2026-12-26, branch ci/macos-script-suites, +200/-11 across 4 files, 3 commits: 69d02a2, 65d468a, 1c39c63, labels area: ci / area: docs). It closes issue #934 (https://github.com/sysprog21/codetrial/issues/934), which reports that the three affected script test suites never ran on macOS in CI, so Ubuntu did not see failures that only reproduce on macOS.
+
+What the change does:
+
+- .github/workflows/check.yml: a plan job compares the checked-out tree with the event base on pull requests, merge groups and pushes to main; changes to scripts/**, the three affected test files or the workflow itself schedule the three script suites on macos-15. Unrelated changes do not start a macOS runner.
+- The required check accepts only success/true or skipped/false for the macOS result paired with a successful plan output; missing output or a failed detection blocks the check. The Windows block from #1195 stays independent, and both blocks were tested together locally.
+- The macOS budget tests install locked Node dependencies without downloading Chromium and run the join-permit suite with one worker so its 0.7 s deadline is not starved (65d468a, 1c39c63).
+- docs/development.md and the workflow tests (tests/test_check_workflow.py, tests/test_test_gate.py) are updated with the new gating rules.
+
+Validation recorded in the PR: actionlint passes; python3 scripts/run-python-tests.py tests/test_check_workflow.py tests/test_test_gate.py ran 104 tests (1 skipped) in 10 s; 109 tests with the Windows changes reconciled; 375 combinations of Windows, macOS and plan results exercised, and only a successful Windows job plus a successful plan paired with either allowed macOS outcome passed. On hosted macos-15, the first run passed all 19 fetch-gate-note tests (13 of 138 run-budget tests failed because worker fixtures needed Playwright), after npm ci 137 of 138 run-budget tests passed, and the third run was still cancelled before starting; the five Ubuntu gate jobs passed on the latest revision while the separate audit job failed downloading cargo-audit with HTTP 403. The PR is open and currently a draft, waiting for a rerun to verify all three suites.
+
+No pull request was opened for MyCPU itself (item 10): I did not have a non-answer improvement to upstream ca2026-mycpu to submit.
+
 ## Closing: what passed and what did not
 
 - make test: T1 60/60, T2 70/70, T3 141/141, T4 44/44, T5 116/116.
